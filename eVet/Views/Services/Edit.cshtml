@@ -1,0 +1,53 @@
+@model eVet.Models.Service
+@{
+    ViewData["Title"] = "Hizmet Düzenle";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-4">Hizmet Düzenle</h3>
+
+                <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id"/>
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ad" class="form-label">Hizmet Adı</label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Aciklama" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for = "SureDakika" class="form-label">Süre (dk)</label>
+                        <input type=number asp-for="SureDakika" class="form-control"/>
+                        <span asp-validation-for="SureDakika" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for = "Ucret" class="form-label">Ücret (TL)</label>
+                        <input type=number step="0.01" asp-for="Ucret" class="form-control"/> 
+                        <span asp-validation-for="Ucret" class="text-danger"></span>
+                    </div>
+
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Güncelle</button>
+                        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
