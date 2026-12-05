@@ -32,6 +32,12 @@
                         <a class="nav-link text-dark" asp-controller="Services" asp-action="Index">Hizmetler</a>
                         </li>
                         }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                        <li class="nav-item">
+                        <a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a>
+                        </li>
+                        }
                     </ul>
 
                     <ul class="navbar-nav">
