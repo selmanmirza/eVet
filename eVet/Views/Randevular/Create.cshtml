@@ -1,0 +1,79 @@
+@model eVet.ViewModels.RandevuCreateViewModel
+
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+    var petler = ViewBag.Petler as List<eVet.Models.Pet> ?? new List<eVet.Models.Pet>();
+    var veterinerler = ViewBag.Veterinerler as List<eVet.Models.Veteriner> ?? new List<eVet.Models.Veteriner>();
+    var servisler = ViewBag.Servisler as List<eVet.Models.Service> ?? new List<eVet.Models.Service>();
+}
+
+<h2 class="mb-3">Yeni Randevu Al</h2>
+
+@if (!petler.Any())
+{
+    <div class="alert alert-warning">
+        Randevu alabilmek için önce en az bir evcil hayvan eklemelisiniz.
+        <a asp-controller="Pets" asp-action="Create" class="alert-link">Evcil Hayvan Ekle</a>
+    </div>
+}
+else
+{
+    <form asp-action="Create" method="post" class="col-md-6">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="PetId" class="form-label">Evcil Hayvan</label>
+            <select asp-for="PetId" class="form-select">
+                <option value="">-- Evcil Hayvan Seçiniz --</option>
+                @foreach (var pet in petler)
+                {
+                    <option value="@pet.Id">@pet.Ad (@pet.Tur)</option>
+                }
+            </select>
+            <span asp-validation-for="PetId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="VeterinerId" class="form-label">Veteriner</label>
+            <select asp-for="VeterinerId" class="form-select">
+                <option value="">-- Veteriner Seçiniz --</option>
+                @foreach (var vet in veterinerler)
+                {
+                    <option value="@vet.Id">@vet.User?.Ad @vet.User?.Soyad (@vet.UzmanlikAlani)</option>
+                }
+            </select>
+            <span asp-validation-for="VeterinerId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ServiceId" class="form-label">Hizmet</label>
+            <select asp-for="ServiceId" class="form-select">
+                <option value="">-- Hizmet Seçiniz --</option>
+                @foreach (var s in servisler)
+                {
+                    <option value="@s.Id">@s.Ad - @s.SureDakika dk (@s.Ucret ₺)</option>
+                }
+            </select>
+            <span asp-validation-for="ServiceId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Tarih" class="form-label">Tarih</label>
+            <input asp-for="Tarih" type="date" class="form-control" />
+            <span asp-validation-for="Tarih" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BaslangicSaati" class="form-label">Başlangıç Saati</label>
+            <input asp-for="BaslangicSaati" type="time" class="form-control" />
+            <span asp-validation-for="BaslangicSaati" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Randevu Oluştur</button>
+        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

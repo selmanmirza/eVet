@@ -1,0 +1,96 @@
+@model List<eVet.Models.Randevular>
+@using eVet.Models
+
+@{
+    ViewData["Title"] = "Randevular";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevular</h2>
+    @if (User.IsInRole("Kisi") || User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı randevu bulunmamaktadır.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tarih</th>
+                <th>Saat</th>
+                <th>Evcil Hayvan</th>
+                <th>Veteriner</th>
+                <th>Hizmet</th>
+                <th>Ücret</th>
+                <th>Durum</th>
+                <th>Muayene Notu</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                var badgeClass = r.Durum switch
+                {
+                    RandevuDurumu.Bekliyor => "bg-warning text-dark",
+                    RandevuDurumu.Onaylandi => "bg-success",
+                    RandevuDurumu.Reddedildi => "bg-danger",
+                    RandevuDurumu.Tamamlandi => "bg-primary",
+                    _ => "bg-secondary"
+                };
+
+                <tr>
+                    <td>@r.Tarih.ToString("dd.MM.yyyy")</td>
+                    <td>@r.BaslangicSaati.ToString("HH:mm") - @r.BitisSaati.ToString("HH:mm")</td>
+                    <td>@r.Pet?.Ad</td>
+                    <td>@r.Veteriner?.User?.Ad @r.Veteriner?.User?.Soyad</td>
+                    <td>@r.Service?.Ad</td>
+                    <td>@r.Ucret ₺</td>
+                    <td><span class="badge @badgeClass">@r.Durum</span></td>
+                    <td>@(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "-" : r.MuayeneNotu)</td>
+                    <td>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                        {
+                            @if (r.Durum == RandevuDurumu.Bekliyor)
+                            {
+                                <form asp-action="DurumGuncelle" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="yeniDurum" value="@RandevuDurumu.Onaylandi" />
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                                <form asp-action="DurumGuncelle" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="yeniDurum" value="@RandevuDurumu.Reddedildi" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                                </form>
+                            }
+                            else if (r.Durum == RandevuDurumu.Onaylandi)
+                            {
+                                <form asp-action="DurumGuncelle" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="yeniDurum" value="@RandevuDurumu.Tamamlandi" />
+                                    <input type="text" name="muayeneNotu" class="form-control form-control-sm" placeholder="Muayene notu..." />
+                                    <button type="submit" class="btn btn-sm btn-primary">Tamamla</button>
+                                </form>
+                            }
+                        }
+
+                        @if (User.IsInRole("Admin") || (User.IsInRole("Kisi") && r.Durum == RandevuDurumu.Bekliyor))
+                        {
+                            <form asp-action="IptalEt" asp-route-id="@r.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu randevuyu silmek/iptal etmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">İptal</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
