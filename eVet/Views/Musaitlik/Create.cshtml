@@ -1,0 +1,60 @@
+@model eVet.Models.VetMusaitlik
+
+@{
+    ViewData["Title"] = "Çalışma Saati Ekle";
+    var veterinerler = ViewBag.Veterinerler as List<eVet.Models.Veteriner> ?? new List<eVet.Models.Veteriner>();
+}
+
+<h2 class="mb-3">Yeni Çalışma Saati Ekle</h2>
+
+<form asp-action="Create" method="post" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="mb-3">
+            <label asp-for="VeterinerId" class="form-label">Veteriner</label>
+            <select asp-for="VeterinerId" class="form-select">
+                <option value="">-- Veteriner Seçiniz --</option>
+                @foreach (var vet in veterinerler)
+                {
+                    <option value="@vet.Id">@vet.User?.Ad @vet.User?.Soyad</option>
+                }
+            </select>
+            <span asp-validation-for="VeterinerId" class="text-danger"></span>
+        </div>
+    }
+
+    <div class="mb-3">
+        <label asp-for="Gun" class="form-label">Gün</label>
+        <select asp-for="Gun" class="form-select">
+            <option value="@DayOfWeek.Monday">Pazartesi</option>
+            <option value="@DayOfWeek.Tuesday">Salı</option>
+            <option value="@DayOfWeek.Wednesday">Çarşamba</option>
+            <option value="@DayOfWeek.Thursday">Perşembe</option>
+            <option value="@DayOfWeek.Friday">Cuma</option>
+            <option value="@DayOfWeek.Saturday">Cumartesi</option>
+            <option value="@DayOfWeek.Sunday">Pazar</option>
+        </select>
+        <span asp-validation-for="Gun" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BaslangicSaati" class="form-label">Başlangıç Saati</label>
+        <input asp-for="BaslangicSaati" type="time" class="form-control" />
+        <span asp-validation-for="BaslangicSaati" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BitisSaati" class="form-label">Bitiş Saati</label>
+        <input asp-for="BitisSaati" type="time" class="form-control" />
+        <span asp-validation-for="BitisSaati" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

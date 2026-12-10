@@ -27,7 +27,7 @@ public class RandevularController : Controller
                     .ThenInclude(v=> v!.User).Include(r=> r.Service).AsQueryable();
 
         if(User.IsInRole("Veteriner") && !User.IsInRole("Admin"))
-        {
+        {                                   
             sorgu = sorgu.Where(r=> r.Veteriner!.UserId == userId);
         }
         else if(!User.IsInRole("Admin"))
@@ -104,6 +104,17 @@ public class RandevularController : Controller
             await DropdownlariDoldur(userId);
             return View(model);
         }
+
+        var musaitGun = await _context.Musaitlik.Where(m=> m.VeterinerId == model.VeterinerId && m.Gun == model.Tarih.DayOfWeek).ToListAsync();
+        var musaitMi = musaitGun.Any(m=> m.BaslangicSaati <= model.BaslangicSaati && m.BitisSaati >= bitisSaati);
+
+        if(!musaitMi)
+        {
+            ModelState.AddModelError("", "Seçilen veteriner bu gün ve saat aralığında çalışmıyor.");
+            await DropdownlariDoldur(userId);
+            return View(model);
+        }
+
 
         var ayniGunRandevular = await _context.Randevular
             .Where(r => r.VeterinerId == model.VeterinerId

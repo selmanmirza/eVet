@@ -46,6 +46,13 @@
                         <a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">Randevular</a>
                         </li>
                         }
+
+                        @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                        {
+                        <li class="nav-item">
+                        <a class="nav-link text-dark" asp-controller="Musaitlik" asp-action="Index">Çalışma Saatleri</a>
+                        </li>
+                        }
                     </ul>
 
                     <ul class="navbar-nav">

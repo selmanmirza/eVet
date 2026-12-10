@@ -1,0 +1,64 @@
+@model List<eVet.Models.VetMusaitlik>
+
+@{
+    ViewData["Title"] = "Çalışma Saatleri";
+
+    string GunAdi(DayOfWeek gun) => gun switch
+    {
+        DayOfWeek.Monday => "Pazartesi",
+        DayOfWeek.Tuesday => "Salı",
+        DayOfWeek.Wednesday => "Çarşamba",
+        DayOfWeek.Thursday => "Perşembe",
+        DayOfWeek.Friday => "Cuma",
+        DayOfWeek.Saturday => "Cumartesi",
+        DayOfWeek.Sunday => "Pazar",
+        _ => gun.ToString()
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Çalışma Saatleri</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Saat Ekle</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz tanımlı çalışma saati bulunmamaktadır.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-light">
+            <tr>
+                @if (User.IsInRole("Admin"))
+                {
+                    <th>Veteriner</th>
+                }
+                <th>Gün</th>
+                <th>Başlangıç</th>
+                <th>Bitiş</th>
+                <th style="width: 100px;">İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <td>@m.Veteriner?.User?.Ad @m.Veteriner?.User?.Soyad</td>
+                    }
+                    <td>@GunAdi(m.Gun)</td>
+                    <td>@m.BaslangicSaati.ToString("HH:mm")</td>
+                    <td>@m.BitisSaati.ToString("HH:mm")</td>
+                    <td>
+                        <form asp-action="Delete" asp-route-id="@m.Id" method="post"
+                              onsubmit="return confirm('Bu çalışma saatini silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
