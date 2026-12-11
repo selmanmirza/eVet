@@ -1,0 +1,59 @@
+@model eVet.Models.AsiKayitlari
+
+@{
+    ViewData["Title"] = "Yeni Aşı Kaydı";
+    var petler = ViewBag.Petler as List<eVet.Models.Pet> ?? new List<eVet.Models.Pet>();
+}
+
+<h2 class="mb-3">Yeni Aşı Kaydı Ekle</h2>
+
+@if (!petler.Any())
+{
+    <div class="alert alert-warning">
+        Sistemde kayıtlı evcil hayvan bulunmadığı için aşı kaydı eklenemiyor.
+    </div>
+}
+else
+{
+    <form asp-action="Create" method="post" class="col-md-6">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="PetId" class="form-label">Evcil Hayvan</label>
+            <select asp-for="PetId" class="form-select">
+                <option value="">-- Evcil Hayvan Seçiniz --</option>
+                @foreach (var pet in petler)
+                {
+                    <option value="@pet.Id">@pet.Ad (@pet.Tur) - @pet.Owner?.Ad @pet.Owner?.Soyad</option>
+                }
+            </select>
+            <span asp-validation-for="PetId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="AsiAdi" class="form-label">Aşı Adı</label>
+            <input asp-for="AsiAdi" class="form-control" placeholder="Örn: Kuduz, Karma Aşı" />
+            <span asp-validation-for="AsiAdi" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="YapildigiTarih" class="form-label">Yapıldığı Tarih</label>
+            <input asp-for="YapildigiTarih" type="date" class="form-control" />
+            <span asp-validation-for="YapildigiTarih" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="SonrakiDozTarihi" class="form-label">Sonraki Doz Tarihi (Opsiyonel)</label>
+            <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+            <div class="form-text">Tek doz aşılarda boş bırakabilirsiniz.</div>
+            <span asp-validation-for="SonrakiDozTarihi" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Kaydet</button>
+        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

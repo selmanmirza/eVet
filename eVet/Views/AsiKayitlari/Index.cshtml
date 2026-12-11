@@ -1,0 +1,84 @@
+@model List<eVet.Models.AsiKayitlari>
+
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var yetkiliMi = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Aşı Kayıtları</h2>
+    @if (yetkiliMi)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Aşı Kaydı</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı aşı bilgisi bulunmamaktadır.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Evcil Hayvan</th>
+                @if (yetkiliMi)
+                {
+                    <th>Sahip</th>
+                }
+                <th>Aşı Adı</th>
+                <th>Yapıldığı Tarih</th>
+                <th>Sonraki Doz</th>
+                <th>Durum</th>
+                @if (yetkiliMi)
+                {
+                    <th style="width: 100px;">İşlem</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>@a.Pet?.Ad (@a.Pet?.Tur)</td>
+                    @if (yetkiliMi)
+                    {
+                        <td>@a.Pet?.Owner?.Ad @a.Pet?.Owner?.Soyad</td>
+                    }
+                    <td>@a.AsiAdi</td>
+                    <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                    <td>@(a.SonrakiDozTarihi.HasValue ? a.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") : "-")</td>
+                    <td>
+                        @if (!a.SonrakiDozTarihi.HasValue)
+                        {
+                            <span class="badge bg-secondary">Tek Doz</span>
+                        }
+                        else if (a.SonrakiDozTarihi.Value < bugun)
+                        {
+                            <span class="badge bg-danger">Gecikti</span>
+                        }
+                        else if (a.SonrakiDozTarihi.Value <= bugun.AddDays(14))
+                        {
+                            <span class="badge bg-warning text-dark">Yaklaşıyor</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Planlandı</span>
+                        }
+                    </td>
+                    @if (yetkiliMi)
+                    {
+                        <td>
+                            <form asp-action="Delete" asp-route-id="@a.Id" method="post"
+                                  onsubmit="return confirm('Bu aşı kaydını silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}

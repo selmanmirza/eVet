@@ -39,7 +39,13 @@ public class MusaitlikController : Controller
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        ViewBag.Veterinerler = _context.Veterinerler.Include(v=> v.User).ToListAsync();
+        if (User.IsInRole("Admin"))
+        {
+        ViewBag.Veterinerler = await _context.Veterinerler
+            .Include(v => v.User)
+            .ToListAsync();
+        }
+
         return View();
     }
 
