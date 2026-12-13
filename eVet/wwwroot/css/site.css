@@ -1,31 +1,687 @@
-html {
-  font-size: 14px;
+:root {
+    --evet-primary: #0d9488;
+    --evet-primary-dark: #0f766e;
+    --evet-primary-text: #0d9488;
+    --evet-primary-soft: #f0fdfa;
+    --evet-primary-border: #ccfbf1;
+    --evet-bg: #f8fafc;
+    --evet-surface: #ffffff;
+    --evet-surface-2: #f8fafc;
+    --evet-surface-3: #f1f5f9;
+    --evet-nav-bg: rgba(255, 255, 255, 0.92);
+    --evet-text: #0f172a;
+    --evet-text-soft: #334155;
+    --evet-muted: #64748b;
+    --evet-border: #e2e8f0;
+    --evet-input-border: #cbd5e1;
+    --evet-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.03);
+    --evet-shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.08);
+    --evet-radius: 16px;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --evet-primary: #14b8a6;
+    --evet-primary-dark: #0d9488;
+    --evet-primary-text: #2dd4bf;
+    --evet-primary-soft: rgba(20, 184, 166, 0.12);
+    --evet-primary-border: rgba(45, 212, 191, 0.25);
+    --evet-bg: #0b1120;
+    --evet-surface: #111827;
+    --evet-surface-2: #162032;
+    --evet-surface-3: #1e293b;
+    --evet-nav-bg: rgba(15, 23, 42, 0.88);
+    --evet-text: #f1f5f9;
+    --evet-text-soft: #cbd5e1;
+    --evet-muted: #94a3b8;
+    --evet-border: #1e293b;
+    --evet-input-border: #334155;
+    --evet-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --evet-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.48);
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--evet-bg);
+    color: var(--evet-text);
+    -webkit-font-smoothing: antialiased;
+    margin-bottom: 0 !important;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.text-teal {
+    color: var(--evet-primary-text) !important;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+[data-bs-theme="dark"] .text-dark {
+    color: var(--evet-text) !important;
+}
+
+[data-bs-theme="dark"] .text-muted {
+    color: var(--evet-muted) !important;
+}
+
+.evet-navbar {
+    background-color: var(--evet-nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--evet-border);
+    padding: 0.65rem 0;
+}
+
+.evet-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+}
+
+.evet-logo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0d9488, #14b8a6);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 12px rgba(20, 184, 166, 0.28);
+}
+
+.evet-brand-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--evet-text);
+    letter-spacing: -0.02em;
+}
+
+.evet-brand-sub {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--evet-primary-text);
+    background-color: var(--evet-primary-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-top: 3px;
+}
+
+.evet-nav-list {
+    gap: 0.25rem;
+}
+
+.evet-nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 0.45rem 0.8rem !important;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--evet-muted) !important;
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.evet-nav-link i {
+    font-size: 1.05rem;
+    line-height: 1.1;
+}
+
+.evet-nav-link:hover,
+.evet-nav-link.active {
+    color: var(--evet-primary-text) !important;
+    background-color: var(--evet-primary-soft);
+}
+
+.evet-nav-link.active::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    left: 20%;
+    right: 20%;
+    height: 2.5px;
+    border-radius: 999px;
+    background-color: var(--evet-primary);
+}
+
+@media (max-width: 991.98px) {
+    .evet-nav-link {
+        flex-direction: row;
+        gap: 0.6rem;
+        padding: 0.6rem 0.9rem !important;
+    }
+
+    .evet-nav-link.active::after {
+        display: none;
+    }
+}
+
+.evet-theme-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid var(--evet-border);
+    background-color: var(--evet-surface-2);
+    color: var(--evet-primary-text);
+    transition: all 0.2s ease;
+}
+
+.evet-theme-btn:hover {
+    background-color: var(--evet-primary-soft);
+    border-color: var(--evet-primary-border);
+    color: var(--evet-primary-text);
+}
+
+.evet-user-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+    background-color: var(--evet-surface-2);
+    border: 1px solid var(--evet-border);
+    border-radius: 999px;
+}
+
+.evet-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0d9488, #14b8a6);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.evet-user-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--evet-text);
+    max-width: 155px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.evet-user-role {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--evet-muted);
+}
+
+.evet-logout-btn {
+    border: 1px solid var(--evet-border);
+    background-color: var(--evet-surface-2);
+    color: var(--evet-muted);
+    border-radius: 10px;
+    padding: 0.42rem 0.7rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.evet-logout-btn:hover {
+    background-color: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #f87171;
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+    transition: all 0.18s ease;
+}
+
+.btn-sm {
+    border-radius: 8px;
+    font-size: 0.8rem;
+    padding: 0.32rem 0.7rem;
+}
+
+.btn-primary,
+.evet-btn-primary {
+    background-color: var(--evet-primary);
+    border-color: var(--evet-primary);
+    color: #fff;
+}
+
+.btn-primary:hover,
+.evet-btn-primary:hover {
+    background-color: var(--evet-primary-dark);
+    border-color: var(--evet-primary-dark);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(20, 184, 166, 0.28);
+}
+
+.evet-btn-outline {
+    background-color: transparent;
+    border: 1px solid var(--evet-primary);
+    color: var(--evet-primary-text);
+}
+
+.evet-btn-outline:hover {
+    background-color: var(--evet-primary-soft);
+    color: var(--evet-primary-text);
+}
+
+.evet-btn-ghost {
+    color: var(--evet-text);
+    background-color: transparent;
+    border: 1px solid transparent;
+}
+
+.evet-btn-ghost:hover {
+    background-color: var(--evet-surface-3);
+    color: var(--evet-primary-text);
+}
+
+.btn-success {
+    background-color: #059669;
+    border-color: #059669;
+    color: #fff;
+}
+
+.btn-success:hover {
+    background-color: #047857;
+    border-color: #047857;
+}
+
+.btn-warning {
+    background-color: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #d97706;
+}
+
+[data-bs-theme="dark"] .btn-warning {
+    color: #fbbf24;
+}
+
+.btn-warning:hover {
+    background-color: #d97706;
+    border-color: #d97706;
+    color: #fff;
+}
+
+.btn-danger {
+    background-color: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #dc2626;
+}
+
+[data-bs-theme="dark"] .btn-danger {
+    color: #f87171;
+}
+
+.btn-danger:hover {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+}
+
+.btn-secondary {
+    background-color: var(--evet-surface-3);
+    border-color: var(--evet-border);
+    color: var(--evet-text-soft);
+}
+
+.btn-secondary:hover {
+    background-color: var(--evet-border);
+    border-color: var(--evet-input-border);
+    color: var(--evet-text);
+}
+
+.evet-card {
+    background-color: var(--evet-surface);
+    border: 1px solid var(--evet-border);
+    border-radius: var(--evet-radius);
+    box-shadow: var(--evet-shadow);
+    padding: 1.5rem;
+}
+
+.evet-stat-card {
+    background-color: var(--evet-surface);
+    border: 1px solid var(--evet-border);
+    border-radius: var(--evet-radius);
+    box-shadow: var(--evet-shadow);
+    padding: 1.25rem 1.4rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    height: 100%;
+}
+
+.evet-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--evet-shadow-hover);
+    border-color: var(--evet-primary-border);
+}
+
+h2 {
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--evet-text);
+    font-size: 1.65rem;
+}
+
+.table {
+    --bs-table-bg: var(--evet-surface);
+    --bs-table-color: var(--evet-text);
+    --bs-table-striped-bg: var(--evet-surface);
+    --bs-table-hover-bg: var(--evet-surface-2);
+    background-color: var(--evet-surface);
+    border-radius: var(--evet-radius);
+    overflow: hidden;
+    border: 1px solid var(--evet-border) !important;
+    box-shadow: var(--evet-shadow);
+    margin-bottom: 0;
+}
+
+.table > thead > tr > th,
+.table > thead.table-light > tr > th {
+    background-color: var(--evet-surface-2) !important;
+    color: var(--evet-muted) !important;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--evet-border) !important;
+    border-left: none !important;
+    border-right: none !important;
+}
+
+.table > tbody > tr > td {
+    padding: 0.9rem 1rem;
+    vertical-align: middle;
+    border-color: var(--evet-border) !important;
+    border-left: none !important;
+    border-right: none !important;
+    font-size: 0.9rem;
+    color: var(--evet-text);
+}
+
+.table > tbody > tr:hover > td {
+    background-color: var(--evet-surface-2);
+}
+
+.badge {
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 0.42em 0.78em;
+    border-radius: 999px;
+}
+
+.badge.bg-success {
+    background-color: #dcfce7 !important;
+    color: #15803d !important;
+}
+
+.badge.bg-warning {
+    background-color: #fef3c7 !important;
+    color: #b45309 !important;
+}
+
+.badge.bg-danger {
+    background-color: #fee2e2 !important;
+    color: #b91c1c !important;
+}
+
+.badge.bg-secondary {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+}
+
+.badge.bg-info {
+    background-color: #e0f2fe !important;
+    color: #0369a1 !important;
+}
+
+[data-bs-theme="dark"] .badge.bg-success {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    color: #34d399 !important;
+}
+
+[data-bs-theme="dark"] .badge.bg-warning,
+[data-bs-theme="dark"] .badge.bg-warning.text-dark {
+    background-color: rgba(245, 158, 11, 0.16) !important;
+    color: #fbbf24 !important;
+}
+
+[data-bs-theme="dark"] .badge.bg-danger {
+    background-color: rgba(239, 68, 68, 0.16) !important;
+    color: #f87171 !important;
+}
+
+[data-bs-theme="dark"] .badge.bg-secondary {
+    background-color: rgba(148, 163, 184, 0.16) !important;
+    color: #cbd5e1 !important;
+}
+
+[data-bs-theme="dark"] .badge.bg-info {
+    background-color: rgba(14, 165, 233, 0.16) !important;
+    color: #38bdf8 !important;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--evet-text-soft);
+    margin-bottom: 0.4rem;
+}
+
+.form-control,
+.form-select {
+    border-radius: 10px;
+    border: 1px solid var(--evet-input-border);
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+    background-color: var(--evet-surface-2);
+    color: var(--evet-text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--evet-surface-2);
+    color: var(--evet-text);
+    border-color: var(--evet-primary);
+    box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.18);
+}
+
+.alert {
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.alert-info {
+    background-color: var(--evet-primary-soft);
+    color: var(--evet-primary-text);
+    border-color: var(--evet-primary-border);
+}
+
+.evet-footer {
+    position: static !important;
+    background-color: var(--evet-surface);
+    border-top: 1px solid var(--evet-border);
+    padding: 1.1rem 0;
+    font-size: 0.84rem;
+    color: var(--evet-muted);
+    line-height: normal !important;
+    white-space: normal !important;
+}
+
+.evet-stat-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--evet-muted);
+}
+
+.evet-stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--evet-text);
+    line-height: 1.2;
+}
+
+.evet-pill-soft {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--evet-primary-text);
+    background-color: var(--evet-primary-soft);
+    border: 1px solid var(--evet-primary-border);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+
+.evet-filter-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    background-color: var(--evet-surface-2);
+    border: 1px solid var(--evet-border);
+    padding: 0.25rem;
+    border-radius: 10px;
+}
+
+.evet-filter-btn {
+    border: none;
+    background: transparent;
+    color: var(--evet-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+}
+
+.evet-filter-btn:hover {
+    color: var(--evet-text);
+}
+
+.evet-filter-btn.active {
+    background-color: var(--evet-surface-3);
+    color: var(--evet-text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.evet-dashboard-table {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.evet-vaccine-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 12px;
+    background-color: var(--evet-surface-2);
+    border: 1px solid var(--evet-border);
+}
+
+.evet-quick-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 10px;
+    background-color: var(--evet-surface-2);
+    border: 1px solid var(--evet-border);
+    color: var(--evet-text);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all 0.18s ease;
+}
+
+.evet-quick-link i {
+    color: var(--evet-primary-text);
+    font-size: 1rem;
+}
+
+.evet-quick-link:hover {
+    background-color: var(--evet-primary-soft);
+    border-color: var(--evet-primary-border);
+    color: var(--evet-primary-text);
+}
+
+.evet-hero {
+    background: linear-gradient(135deg, var(--evet-surface) 0%, var(--evet-primary-soft) 100%);
+    border: 1px solid var(--evet-primary-border);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    box-shadow: var(--evet-shadow);
+}
+
+.evet-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--evet-primary-text);
+    background-color: var(--evet-primary-soft);
+    border: 1px solid var(--evet-primary-border);
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+}
+
+.evet-hero-title {
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+}
+
+.evet-hero-desc {
+    color: var(--evet-muted);
+    font-size: 1rem;
+    max-width: 540px;
+}
+
+.evet-icon-box {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background-color: var(--evet-primary-soft);
+    color: var(--evet-primary-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+.evet-mini-metric {
+    background-color: var(--evet-surface-2);
+    border: 1px solid var(--evet-border);
+    border-radius: 12px;
+    padding: 0.75rem 0.5rem;
+}
+
+.card {
+    background-color: var(--evet-surface);
+    border: 1px solid var(--evet-border);
+    border-radius: var(--evet-radius);
+    box-shadow: var(--evet-shadow);
+}
+
+a {
+    color: var(--evet-primary-text);
+}
+
+a:hover {
+    color: var(--evet-primary);
 }

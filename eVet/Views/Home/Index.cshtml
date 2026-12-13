@@ -1,8 +1,494 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model eVet.ViewModels.DashboardViewModel
+@using System.Globalization
+@using eVet.Models
+
+@{
+    ViewData["Title"] = Model.GirisYapildiMi ? "Kontrol Paneli" : "Ana Sayfa";
+    var trCulture = new CultureInfo("tr-TR");
+    var bugunMetin = DateTime.Today.ToString("dd MMMM dddd", trCulture);
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var yetkiliMi = Model.Rol == "Admin" || Model.Rol == "Veteriner";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@if (!Model.GirisYapildiMi)
+{
+
+    <section class="evet-hero mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="evet-hero-badge">
+                    <i class="bi bi-shield-check me-1"></i> Dijital Veteriner Klinik Sistemi
+                </span>
+                <h1 class="evet-hero-title mt-3">
+                    Evcil Dostlarınızın Sağlığı İçin <span class="text-teal">Modern ve Hızlı</span> Takip
+                </h1>
+                <p class="evet-hero-desc mt-3">
+                    Online randevu alın, evcil hayvanlarınızın aşı takvimini anlık takip edin ve uzman veteriner hekimlerimizle tek panelden iletişimde kalın.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a asp-controller="Account" asp-action="Register" class="btn evet-btn-primary px-4 py-2">
+                        <i class="bi bi-calendar2-plus me-2"></i>Hemen Randevu Al
+                    </a>
+                    <a asp-controller="Veteriners" asp-action="Index" class="btn evet-btn-outline px-4 py-2">
+                        <i class="bi bi-person-badge me-2"></i>Veterinerlerimiz
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="evet-card p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="evet-icon-box">
+                            <i class="bi bi-heart-pulse-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">eVet Klinik Özeti</h5>
+                            <small class="text-muted">Aktif sistem verileri</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 text-center">
+                        <div class="col-4">
+                            <div class="evet-mini-metric">
+                                <div class="fw-bold fs-4 text-teal">@Model.VeterinerSayisi</div>
+                                <small class="text-muted">Veteriner</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="evet-mini-metric">
+                                <div class="fw-bold fs-4 text-teal">@Model.HizmetSayisi</div>
+                                <small class="text-muted">Hizmet</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="evet-mini-metric">
+                                <div class="fw-bold fs-4 text-teal">@Model.ToplamPetSayisi</div>
+                                <small class="text-muted">Kayıtlı Pet</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex flex-column gap-2 small text-muted">
+                        <div><i class="bi bi-check-circle-fill text-teal me-2"></i>Çalışma saatine göre çakışmasız randevu</div>
+                        <div><i class="bi bi-check-circle-fill text-teal me-2"></i>Otomatik yaklaşan & geciken aşı uyarıları</div>
+                        <div><i class="bi bi-check-circle-fill text-teal me-2"></i>Tüm evcil hayvanlarınız tek hesapta</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.Hizmetler.Any())
+    {
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-end mb-3">
+                <div>
+                    <h2 class="mb-1">Klinik Hizmetlerimiz</h2>
+                    <p class="text-muted small mb-0">Sevimli dostlarınız için sunduğumuz muayene ve bakım hizmetleri</p>
+                </div>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-sm evet-btn-outline">
+                    Randevu İçin Giriş Yap <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-3">
+                @foreach (var hizmet in Model.Hizmetler)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="evet-stat-card d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="fw-bold mb-0">@hizmet.Ad</h6>
+                                    <span class="badge bg-info">@hizmet.SureDakika dk</span>
+                                </div>
+                                <p class="text-muted small mb-3">
+                                    @(string.IsNullOrWhiteSpace(hizmet.Aciklama) ? "Uzman veteriner hekimlerimiz tarafından gerçekleştirilen klinik hizmet." : hizmet.Aciklama)
+                                </p>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="fw-bold text-teal">@hizmet.Ucret.ToString("N0") ₺</span>
+                                <a asp-controller="Account" asp-action="Login" class="small fw-semibold text-decoration-none text-teal">
+                                    Randevu Al <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+}
+else
+{
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Merhaba @Model.KullaniciAdSoyad, eVet Kliniğine Hoş Geldiniz!</h2>
+            <p class="text-muted small mb-0">
+                Bugün @bugunMetin &bull; @Model.BugunkuRandevuSayisi Bugünkü Randevu, @(Model.YaklasanAsiSayisi + Model.GecikenAsiSayisi) Aşı Takibi
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Randevular" asp-action="Create" class="btn evet-btn-primary">
+                <i class="bi bi-calendar2-plus me-1"></i> Yeni Randevu Al
+            </a>
+            @if (yetkiliMi)
+            {
+                <a asp-controller="AsiKayitlari" asp-action="Create" class="btn evet-btn-outline">
+                    <i class="bi bi-capsule me-1"></i> Yeni Aşı Kaydı
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Pets" asp-action="Create" class="btn evet-btn-outline">
+                    <i class="bi bi-plus-circle me-1"></i> Yeni Hayvan Ekle
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <!-- Kart 1: Randevular -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="evet-stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="evet-stat-label">
+                            <i class="bi bi-calendar2-check text-teal me-1"></i> Bugünkü Randevular
+                        </div>
+                        <div class="evet-stat-value mt-2">@Model.BugunkuRandevuSayisi Randevu</div>
+                    </div>
+                    <svg width="58" height="28" viewBox="0 0 60 28" fill="none" class="mt-2">
+                        <path d="M2 22 L16 16 L28 20 L42 9 L56 5" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="56" cy="5" r="3" fill="#0d9488" />
+                    </svg>
+                </div>
+                <div class="mt-3">
+                    <span class="evet-pill-soft">@Model.BekleyenRandevuSayisi Bekleyen &bull; @Model.TamamlananRandevuSayisi Tamamlanan</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="evet-stat-card">
+                <div class="evet-stat-label">
+                    <i class="bi bi-suit-heart text-teal me-1"></i> @(yetkiliMi ? "Kayıtlı Evcil Hayvanlar" : "Evcil Hayvanlarım")
+                </div>
+                <div class="evet-stat-value mt-2">@Model.ToplamPetSayisi Pet</div>
+                <div class="mt-3 text-muted small fw-medium">
+                    @Model.KediSayisi Kedi &bull; @Model.KopekSayisi Köpek &bull; @Model.DigerPetSayisi Diğer
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="evet-stat-card">
+                <div class="evet-stat-label">
+                    <i class="bi bi-capsule text-teal me-1"></i> Aşı Takibi
+                </div>
+                <div class="evet-stat-value mt-2">@(Model.YaklasanAsiSayisi + Model.GecikenAsiSayisi) Takipli</div>
+                <div class="mt-3">
+                    <span class="badge @(Model.GecikenAsiSayisi > 0 ? "bg-warning" : "bg-success")">
+                        @if (Model.GecikenAsiSayisi > 0)
+                        {
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                        }
+                        @Model.GecikenAsiSayisi Geciken &bull; @Model.YaklasanAsiSayisi Yaklaşan
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="evet-stat-card">
+                @if (yetkiliMi)
+                {
+                    <div class="evet-stat-label">
+                        <i class="bi bi-clock text-teal me-1"></i> Çalışma Saatleri
+                    </div>
+                    <div class="evet-stat-value mt-2">@Model.AktifVardiyaSayisi Vardiya</div>
+                    <div class="mt-3 d-flex align-items-center gap-2">
+                        <span class="small text-muted">Planlı çalışma bloğu</span>
+                        <span class="badge @(Model.AktifVardiyaSayisi > 0 ? "bg-success" : "bg-secondary")">
+                            @(Model.AktifVardiyaSayisi > 0 ? "Aktif" : "Tanımsız")
+                        </span>
+                    </div>
+                }
+                else
+                {
+                    <div class="evet-stat-label">
+                        <i class="bi bi-person-badge text-teal me-1"></i> Klinik Kadrosu
+                    </div>
+                    <div class="evet-stat-value mt-2">@Model.VeterinerSayisi Veteriner</div>
+                    <div class="mt-3 d-flex align-items-center gap-2">
+                        <span class="small text-muted">@Model.HizmetSayisi aktif hizmet</span>
+                        <span class="badge bg-success">Açık</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="evet-card h-100">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-calendar3 text-teal me-2"></i>
+                        @(Model.BugunkuRandevuSayisi > 0 ? "Bugünün Randevu Takvimi" : "Son & Yaklaşan Randevular")
+                    </h5>
+                    <a asp-controller="Randevular" asp-action="Index" class="small fw-semibold text-decoration-none text-teal">
+                        Tümünü Gör <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-2 mb-3">
+                    <div class="position-relative flex-grow-1" style="max-width: 300px;">
+                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted small"></i>
+                        <input type="text" id="dashboardSearch" class="form-control form-control-sm ps-5" placeholder="Hayvan, sahip veya hizmet ara..." />
+                    </div>
+
+                    <div class="evet-filter-group" id="statusFilterGroup">
+                        <button type="button" class="evet-filter-btn active" data-status="all">Tümü</button>
+                        <button type="button" class="evet-filter-btn" data-status="Bekliyor">Bekliyor</button>
+                        <button type="button" class="evet-filter-btn" data-status="Onaylandi">Onaylandı</button>
+                        <button type="button" class="evet-filter-btn" data-status="Tamamlandi">Tamamlandı</button>
+                    </div>
+                </div>
+
+                @if (!Model.Randevular.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-calendar-x fs-2 d-block mb-2 text-teal opacity-50"></i>
+                        <p class="mb-2">Henüz kayıtlı bir randevu bulunmuyor.</p>
+                        <a asp-controller="Randevular" asp-action="Create" class="btn btn-sm evet-btn-primary">
+                            + İlk Randevuyu Oluştur
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle evet-dashboard-table" id="dashboardRandevuTable">
+                            <thead>
+                                <tr>
+                                    <th>Evcil Hayvan</th>
+                                    <th>@(yetkiliMi ? "Sahip" : "Veteriner")</th>
+                                    <th>Hizmet</th>
+                                    <th>Tarih / Saat</th>
+                                    <th>Durum</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model.Randevular)
+                                {
+                                    var durumMetin = r.Durum switch
+                                    {
+                                        RandevuDurumu.Bekliyor => "Bekliyor",
+                                        RandevuDurumu.Onaylandi => "Onaylandı",
+                                        RandevuDurumu.Tamamlandi => "Tamamlandı",
+                                        RandevuDurumu.Reddedildi => "Reddedildi",
+                                        _ => r.Durum.ToString()
+                                    };
+
+                                    var durumClass = r.Durum switch
+                                    {
+                                        RandevuDurumu.Bekliyor => "bg-warning",
+                                        RandevuDurumu.Onaylandi => "bg-info",
+                                        RandevuDurumu.Tamamlandi => "bg-success",
+                                        RandevuDurumu.Reddedildi => "bg-danger",
+                                        _ => "bg-secondary"
+                                    };
+
+                                    <tr data-status="@r.Durum.ToString()">
+                                        <td class="fw-semibold">
+                                            @r.Pet?.Ad <span class="text-muted fw-normal">(@r.Pet?.Tur)</span>
+                                        </td>
+                                        <td>
+                                            @if (yetkiliMi)
+                                            {
+                                                @($"{r.Pet?.Owner?.Ad} {r.Pet?.Owner?.Soyad}")
+                                            }
+                                            else
+                                            {
+                                                @($"{r.Veteriner?.User?.Ad} {r.Veteriner?.User?.Soyad}")
+                                            }
+                                        </td>
+                                        <td>@r.Service?.Ad</td>
+                                        <td class="text-nowrap">
+                                            <div class="fw-medium">@r.BaslangicSaati.ToString("HH:mm") - @r.BitisSaati.ToString("HH:mm")</div>
+                                            <small class="text-muted">@r.Tarih.ToString("dd.MM.yyyy")</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge @durumClass">@durumMetin</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a asp-controller="Randevular" asp-action="Index" class="small fw-semibold text-decoration-none text-teal">
+                                                Yönet
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4 d-flex flex-column gap-4">
+
+            <div class="evet-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">
+                        <i class="bi bi-capsule text-teal me-2"></i>Yaklaşan Aşılar (14 Gün)
+                    </h6>
+                    <a asp-controller="AsiKayitlari" asp-action="Index" class="small text-decoration-none text-teal fw-semibold">
+                        Tümü
+                    </a>
+                </div>
+
+                @if (!Model.YaklasanAsilar.Any())
+                {
+                    <div class="text-center py-3 text-muted small">
+                        <i class="bi bi-check-circle text-teal fs-4 d-block mb-1"></i>
+                        Yaklaşan veya gecikmiş aşı bulunmuyor.
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var asi in Model.YaklasanAsilar)
+                        {
+                            var gecikti = asi.SonrakiDozTarihi!.Value < bugun;
+                            <div class="evet-vaccine-item">
+                                <div>
+                                    <div class="fw-semibold small text-dark">
+                                        @asi.Pet?.Ad <span class="text-muted fw-normal">(@asi.Pet?.Tur)</span>
+                                    </div>
+                                    <div class="text-muted" style="font-size: 0.78rem;">
+                                        @asi.AsiAdi &bull; @asi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")
+                                    </div>
+                                </div>
+                                <span class="badge @(gecikti ? "bg-danger" : "bg-warning")">
+                                    @(gecikti ? "Gecikti" : "Yaklaşıyor")
+                                </span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="evet-card">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-lightning-charge-fill text-teal me-2"></i>Hızlı İşlemler
+                </h6>
+                <div class="row g-2">
+                    @if (yetkiliMi)
+                    {
+                        <div class="col-6">
+                            <a asp-controller="Musaitlik" asp-action="Index" class="evet-quick-link">
+                                <i class="bi bi-clock"></i>
+                                <span>Çalışma Saatleri</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="AsiKayitlari" asp-action="Create" class="evet-quick-link">
+                                <i class="bi bi-capsule"></i>
+                                <span>Aşı Kaydı Ekle</span>
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-6">
+                            <a asp-controller="Pets" asp-action="Create" class="evet-quick-link">
+                                <i class="bi bi-plus-circle"></i>
+                                <span>Yeni Pet Ekle</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="Randevular" asp-action="Create" class="evet-quick-link">
+                                <i class="bi bi-calendar2-plus"></i>
+                                <span>Randevu Al</span>
+                            </a>
+                        </div>
+                    }
+
+                    @if (Model.Rol == "Admin")
+                    {
+                        <div class="col-6">
+                            <a asp-controller="Services" asp-action="Index" class="evet-quick-link">
+                                <i class="bi bi-bag-plus"></i>
+                                <span>Hizmet Yönetimi</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="Veteriners" asp-action="Index" class="evet-quick-link">
+                                <i class="bi bi-person-badge"></i>
+                                <span>Veterinerler</span>
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-6">
+                            <a asp-controller="AsiKayitlari" asp-action="Index" class="evet-quick-link">
+                                <i class="bi bi-journal-medical"></i>
+                                <span>Aşı Takvimi</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="Veteriners" asp-action="Index" class="evet-quick-link">
+                                <i class="bi bi-person-badge"></i>
+                                <span>Veterinerler</span>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const searchInput = document.getElementById("dashboardSearch");
+            const filterGroup = document.getElementById("statusFilterGroup");
+            const table = document.getElementById("dashboardRandevuTable");
+            if (!table) return;
+
+            let activeStatus = "all";
+            const rows = Array.from(table.querySelectorAll("tbody tr"));
+
+            function applyFilters() {
+                const q = (searchInput?.value || "").toLocaleLowerCase("tr-TR").trim();
+                rows.forEach(row => {
+                    const status = row.getAttribute("data-status");
+                    const text = row.innerText.toLocaleLowerCase("tr-TR");
+                    const matchStatus = activeStatus === "all" || status === activeStatus;
+                    const matchText = !q || text.includes(q);
+                    row.style.display = (matchStatus && matchText) ? "" : "none";
+                });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener("input", applyFilters);
+            }
+
+            if (filterGroup) {
+                filterGroup.querySelectorAll(".evet-filter-btn").forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        filterGroup.querySelectorAll(".evet-filter-btn").forEach(b => b.classList.remove("active"));
+                        this.classList.add("active");
+                        activeStatus = this.getAttribute("data-status");
+                        applyFilters();
+                    });
+                });
+            }
+        })();
+    </script>
+}

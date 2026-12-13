@@ -1,108 +1,207 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var rolEtiketi = User.IsInRole("Admin") ? "Yönetici (Admin)"
+        : User.IsInRole("Veteriner") ? "Veteriner Hekim"
+        : "Evcil Hayvan Sahibi";
+    var kullaniciAdi = User.Identity?.Name ?? "";
+    var basHarf = !string.IsNullOrEmpty(kullaniciAdi) ? kullaniciAdi.Substring(0, 1).ToUpper() : "U";
+}
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - eVet</title>
+    <title>@ViewData["Title"] - eVet Klinik</title>
+    <script>
+        (function () {
+            const saved = localStorage.getItem('evet-theme') || 'dark';
+            document.documentElement.setAttribute('data-bs-theme', saved);
+        })();
+    </script>
     <script type="importmap"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/eVet.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">eVet</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+<body class="d-flex flex-column min-vh-100">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg evet-navbar">
+            <div class="container-xl">
+
+                <a class="navbar-brand evet-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="evet-logo-icon">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                    </span>
+                    <span class="d-flex flex-column lh-1">
+                        <span class="evet-brand-title">eVet</span>
+                        <span class="evet-brand-sub">Klinik Yönetim Sistemi</span>
+                    </span>
+                </a>
+
+                <button class="navbar-toggler border-0 shadow-none" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#evetNavbarContent"
+                        aria-controls="evetNavbarContent" aria-expanded="false" aria-label="Menüyü Aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse" id="evetNavbarContent">
+                    <ul class="navbar-nav mx-lg-auto evet-nav-list">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link evet-nav-link @(currentController == "Home" ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door"></i>
+                                <span>Ana Sayfa</span>
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>  
-                        @if (User.IsInRole("Admin"))        // eğer giriş yapan adminse hizmetler kısmı çıkacak.
+
+                        @if (isAuth)
                         {
-                        <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Services" asp-action="Index">Hizmetler</a>
-                        </li>
-                        }
-                        <li class="nav-item">
-                         <a class="nav-link text-dark" asp-controller="Veteriners" asp-action="Index">Veterinerler</a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link evet-nav-link @(currentController == "Pets" ? "active" : "")"
+                                   asp-controller="Pets" asp-action="Index">
+                                    <i class="bi bi-suit-heart"></i>
+                                    <span>Evcil Hayvanlarım</span>
+                                </a>
+                            </li>
 
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                        <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link evet-nav-link @(currentController == "Randevular" ? "active" : "")"
+                                   asp-controller="Randevular" asp-action="Index">
+                                    <i class="bi bi-calendar2-check"></i>
+                                    <span>Randevular</span>
+                                </a>
+                            </li>
 
-                        <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">Randevular</a>
-                        </li>
-
-                        <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="AsiKayitlari" asp-action="Index">Aşı Kayıtları</a>
-                        </li>
-                        
+                            <li class="nav-item">
+                                <a class="nav-link evet-nav-link @(currentController == "AsiKayitlari" ? "active" : "")"
+                                   asp-controller="AsiKayitlari" asp-action="Index">
+                                    <i class="bi bi-capsule"></i>
+                                    <span>Aşı Kayıtları</span>
+                                </a>
+                            </li>
                         }
 
                         @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
                         {
-                        <li class="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Musaitlik" asp-action="Index">Çalışma Saatleri</a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link evet-nav-link @(currentController == "Musaitlik" ? "active" : "")"
+                                   asp-controller="Musaitlik" asp-action="Index">
+                                    <i class="bi bi-clock"></i>
+                                    <span>Çalışma Saatleri</span>
+                                </a>
+                            </li>
                         }
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link evet-nav-link @(currentController == "Services" ? "active" : "")"
+                                   asp-controller="Services" asp-action="Index">
+                                    <i class="bi bi-bag-plus"></i>
+                                    <span>Hizmetler</span>
+                                </a>
+                            </li>
+                        }
+
+                        <li class="nav-item">
+                            <a class="nav-link evet-nav-link @(currentController == "Veteriners" ? "active" : "")"
+                               asp-controller="Veteriners" asp-action="Index">
+                                <i class="bi bi-person-badge"></i>
+                                <span>Veterinerler</span>
+                            </a>
+                        </li>
                     </ul>
 
-                    <ul class="navbar-nav">
-                    @if (User.Identity != null && User.Identity.IsAuthenticated)
-                    {
-                        <li class ="nav-item">
-                        <span class="nav-link text-dark">Merhaba,@User.Identity.Name</span>
-                        </li>
+                    <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                        <button type="button" id="themeToggleBtn" class="btn evet-theme-btn" title="Tema Değiştir">
+                            <i class="bi bi-sun-fill" id="themeToggleIcon"></i>
+                        </button>
 
-                        <li class = "nav-item">
-                        <form asp-controller="Account" asp-action="Logout" method="post" class = "d-inline">
-                        <button type = "submit" class="btn btn-link nav-link text-dark">Çıkış Yap</button>
-                        </form>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class = "nav-item">
-                        <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Giriş Yap </a>
-                        </li>
+                        @if (isAuth)
+                        {
+                            <div class="evet-user-chip">
+                                <div class="evet-avatar">@basHarf</div>
+                                <div class="d-flex flex-column lh-sm">
+                                    <span class="evet-user-name">@kullaniciAdi</span>
+                                    <span class="evet-user-role">@rolEtiketi</span>
+                                </div>
+                            </div>
 
-                        <li class ="nav-item">
-                        <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
-                        </li>
-                    }
-
-                    </ul>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn evet-logout-btn" title="Çıkış Yap">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span class="d-lg-none d-xl-inline ms-1">Çıkış</span>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn evet-btn-ghost" asp-controller="Account" asp-action="Login">
+                                Giriş Yap
+                            </a>
+                            <a class="btn evet-btn-primary" asp-controller="Account" asp-action="Register">
+                                Kayıt Ol
+                            </a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="container-xl flex-grow-1 py-4">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - eVet - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="evet-footer mt-auto">
+        <div class="container-xl d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-heart-pulse-fill text-teal"></i>
+                <span class="fw-semibold">eVet</span>
+                <span>&copy; 2026 Veteriner Klinik Yönetim Sistemi</span>
+            </div>
+            <div>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-muted">
+                    Gizlilik Politikası
+                </a>
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const btn = document.getElementById('themeToggleBtn');
+            const icon = document.getElementById('themeToggleIcon');
+            if (!btn || !icon) return;
+
+            function syncIcon() {
+                const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                icon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+                btn.title = isDark ? 'Aydınlık Temaya Geç' : 'Karanlık Temaya Geç';
+            }
+
+            syncIcon();
+            btn.addEventListener('click', function () {
+                const current = document.documentElement.getAttribute('data-bs-theme') || 'dark';
+                const next = current === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-bs-theme', next);
+                localStorage.setItem('evet-theme', next);
+                syncIcon();
+            });
+        })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
