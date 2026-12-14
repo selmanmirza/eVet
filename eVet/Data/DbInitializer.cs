@@ -21,7 +21,7 @@ public static class DbInitializer
             }
         }
 
-        var adminEmail = "admin@evet.com";
+        var adminEmail = "b241210045@sakarya.edu.tr";
         var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
         if(adminUser==null)
@@ -35,7 +35,7 @@ public static class DbInitializer
                 Soyad = "Yöneticisi"
             };
 
-            var nesne = await userManager.CreateAsync(yeniAdmin,"123");
+            var nesne = await userManager.CreateAsync(yeniAdmin,"sau");
 
             if(nesne.Succeeded)
             {
@@ -43,6 +43,8 @@ public static class DbInitializer
             }
      
         }
+
+
 
 
     }

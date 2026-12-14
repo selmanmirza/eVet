@@ -1,4 +1,6 @@
 using eVet.Data;
+using eVet.Mcp;
+using Microsoft.AspNetCore.Authentication;
 using eVet.Models;
 using eVet.Services;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +25,47 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options => // aplica
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();    // önemli tek kullanımlık kodları aktif ediyo.
 
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpBasicAuthHandler>("McpBasic", null);
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("McpPolicy", policy =>
+    {
+        policy.AddAuthenticationSchemes("McpBasic", IdentityConstants.ApplicationScheme);
+        policy.RequireAuthenticatedUser();
+    });
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -45,6 +88,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp").RequireAuthorization("McpPolicy");
 
 using(var scope = app.Services.CreateScope())
 {

@@ -68,3 +68,13 @@ public class HizmetCiroRaporDto
     public int TamamlananSayisi { get; set; }
     public decimal ToplamCiro { get; set; }
 }
+
+public class VeterinerDto
+{
+    public int Id { get; set; }
+    public string AdSoyad { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string UzmanlikAlani { get; set; } = string.Empty;
+    public string? Biyografi { get; set; }
+    public List<string> Hizmetler { get; set; } = new();
+}

@@ -239,4 +239,40 @@ public class KlinikService : IKlinikService
             .OrderByDescending(x => x.ToplamCiro)
             .ToList();
     }
+
+    public async Task<List<VeterinerDto>> VeterinerleriGetirAsync(string? uzmanlik = null)
+    {
+    var veterinerler = await _context.Veterinerler
+        .Include(v => v.User)
+        .ToListAsync();
+
+    if (!string.IsNullOrWhiteSpace(uzmanlik))
+    {
+        var aranan = uzmanlik.Trim();
+        veterinerler = veterinerler
+            .Where(v => v.UzmanlikAlani.Contains(aranan, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    var vetHizmetleri = await _context.VeterinerServis
+        .Join(
+            _context.Servisler,
+            vs => vs.ServiceId,
+            s => s.Id,
+            (vs, s) => new { vs.VeterinerId, HizmetAdi = s.Ad })
+        .ToListAsync();
+
+    return veterinerler.Select(v => new VeterinerDto
+    {
+        Id = v.Id,
+        AdSoyad = $"{v.User?.Ad} {v.User?.Soyad}".Trim(),
+        Email = v.User?.Email ?? string.Empty,
+        UzmanlikAlani = v.UzmanlikAlani,
+        Biyografi = v.Biyografi,
+        Hizmetler = vetHizmetleri
+            .Where(h => h.VeterinerId == v.Id)
+            .Select(h => h.HizmetAdi)
+            .ToList()
+    }).ToList();
+    }
 }
